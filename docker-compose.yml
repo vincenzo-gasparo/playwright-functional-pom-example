@@ -1,0 +1,18 @@
+services:
+  playwright:
+    image: mcr.microsoft.com/playwright:v1.58.2-noble
+    working_dir: /app
+    # Install deps then run tests. HUSKY=0 skips the prepare hook since
+    # there is no .git directory inside the container.
+    command: sh -c "corepack enable && HUSKY=0 pnpm install --frozen-lockfile && pnpm test"
+    environment:
+      - CI=true
+    volumes:
+      # Mount the project source so changes are picked up without a rebuild
+      - .:/app
+      # Shadow the host node_modules with a named volume — macOS binaries
+      # are not compatible with the Linux container
+      - node_modules:/app/node_modules
+
+volumes:
+  node_modules:
